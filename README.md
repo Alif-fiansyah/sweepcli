@@ -2,7 +2,7 @@
 
 A fast, minimal, cross-platform terminal system cleaner and optimizer written in Go. Built with a clean TUI dashboard inspired by modern CLI tools, with a safe **Dry-Run (`SAFE`)** mode enabled by default so nothing gets deleted by accident.
 
-![SWEEP Dashboard](assets/screenshot.png)
+<img width="1643" height="979" alt="image" src="https://github.com/user-attachments/assets/24d579ac-d0a6-4133-85fd-12831452122e" />
 
 ## Supported Platforms
 
