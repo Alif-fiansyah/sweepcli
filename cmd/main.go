@@ -6,6 +6,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/Alif-fiansyah/sweepcli/internal/cleaner"
 	"github.com/Alif-fiansyah/sweepcli/internal/system"
 	"github.com/Alif-fiansyah/sweepcli/internal/ui"
 )
@@ -24,31 +25,39 @@ func main() {
 
 		switch choice {
 		case "1":
-			fmt.Println("\n[Quick Clean] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			cleaner.QuickClean(dryRun)
+			pause(reader)
 		case "2":
-			fmt.Println("\n[Package Cleaner] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			cleaner.PackageClean(dryRun)
+			pause(reader)
 		case "3":
-			fmt.Println("\n[Large File Finder] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			cleaner.FindLargeFiles()
+			pause(reader)
 		case "4":
-			fmt.Println("\n[RAM & Process Killer] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			system.ManageProcesses(reader, dryRun)
+			pause(reader)
 		case "5":
-			fmt.Println("\n[Log Cleanup] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			cleaner.CleanLogs(dryRun)
+			pause(reader)
 		case "6":
-			fmt.Println("\n[Analyze Disk Usage] belum diimplementasikan. Tekan Enter...")
-			reader.ReadString('\n')
+			cleaner.AnalyzeHomeDisk()
+			pause(reader)
 		case "7":
+			cleaner.AppCacheCleaner(reader, dryRun)
+			pause(reader)
+		case "8":
 			dryRun = !dryRun
 		case "0":
-			fmt.Println("\nSampai jumpa! 👋")
+			fmt.Println("\nSampai jumpa!")
 			return
 		default:
-			fmt.Println("\nPilihan tidak valid. Tekan Enter...")
-			reader.ReadString('\n')
+			fmt.Println("\nPilihan tidak valid.")
+			pause(reader)
 		}
 	}
+}
+
+func pause(reader *bufio.Reader) {
+	fmt.Print("\nTekan Enter untuk kembali...")
+	reader.ReadString('\n')
 }

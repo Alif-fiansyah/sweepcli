@@ -7,83 +7,118 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
+// Palet warna terang & kontras untuk background transparan
 var (
-	purple = lipgloss.Color("#BD93F9")
-	cyan   = lipgloss.Color("#8BE9FD")
-	gray   = lipgloss.Color("#6272A4")
-	white  = lipgloss.Color("#F8F8F2")
-	yellow = lipgloss.Color("#F1FA8C")
+	borderDim = lipgloss.Color("#7F849C")
+	textMain  = lipgloss.Color("#FFFFFF")
+	textMuted = lipgloss.Color("#BAC2DE")
+	accent    = lipgloss.Color("#74C7EC")
+	green     = lipgloss.Color("#A6E3A1")
+	peach     = lipgloss.Color("#FAB387")
+	yellow    = lipgloss.Color("#F9E2AF")
 )
 
 var tips = []string{
-	"Dry-Run mode is ON by default so nothing gets deleted by accident.",
-	"Browser & package caches can quietly eat gigabytes over time.",
-	"Check Large File Finder before cleaning up manually.",
+	"Dry-Run mencegah file terhapus sebelum kamu sempat mengeceknya.",
+	"Package Cleaner berjalan interaktif — tekan n jika ada dependensi penting.",
+	"Jalankan Analyze Disk Usage secara berkala untuk melacak folder bengkak.",
 }
 
 func RenderDashboard(osName, ramInfo, diskInfo string, dryRun bool) {
-	// Clear screen
 	fmt.Print("\033[H\033[2J")
 
-	// Banner
-	lineStyle := lipgloss.NewStyle().Foreground(cyan).Bold(true)
-	titleStyle := lipgloss.NewStyle().Foreground(purple).Bold(true)
-
-	fmt.Println(lineStyle.Render("──────────────────────────────────────────"))
-	fmt.Println(titleStyle.Render(`
+	// Banner SWEEP yang tegas
+	banner := lipgloss.NewStyle().
+		Foreground(accent).
+		Bold(true).
+		Render(`
   ███████╗██╗    ██╗███████╗███████╗██████╗ 
   ██╔════╝██║    ██║██╔════╝██╔════╝██╔══██╗
   ███████╗██║ █╗ ██║█████╗  █████╗  ██████╔╝
   ╚════██║██║███╗██║██╔══╝  ██╔══╝  ██╔═══╝ 
   ███████║╚███╔███╔╝███████╗███████╗██║     
-  ╚══════╝ ╚══╝╚══╝ ╚══════╝╚══════╝╚═╝     `))
-	fmt.Println(lineStyle.Render("──────────────────────────────────────────"))
+  ╚══════╝ ╚══╝╚══╝ ╚══════╝╚══════╝╚═╝     `)
 
-	// Info header
-	infoStyle := lipgloss.NewStyle().Foreground(gray)
-	valStyle := lipgloss.NewStyle().Foreground(white).Bold(true)
-	dot := lipgloss.NewStyle().Foreground(purple).Render("●")
+	subtitle := lipgloss.NewStyle().
+		Foreground(textMuted).
+		Render("  system cleaner & optimizer  •  v0.2.0  •  by Alif-fiansyah")
 
-	fmt.Println(infoStyle.Render("system cleaner & optimizer • v0.1.0"))
-	fmt.Println(infoStyle.Render("Created by Alif-fiansyah"))
-	fmt.Printf("%s os   %s   %s ram  %s\n", dot, valStyle.Render(osName), dot, valStyle.Render(ramInfo))
-	modeText := "OFF (Live)"
-	if dryRun {
-		modeText = "ON (Safe)"
-	}
-	fmt.Printf("%s disk %s   %s dry-run %s\n\n", dot, valStyle.Render(diskInfo), dot, valStyle.Render(modeText))
+	fmt.Println(banner)
+	fmt.Println(subtitle)
+	fmt.Println()
 
-	// Menu Box
-	numStyle := lipgloss.NewStyle().Foreground(cyan).Bold(true)
-	items := []string{
-		numStyle.Render("1") + "  ~  Quick Clean (cache, temp, trash)",
-		numStyle.Render("2") + "  #  Package Cleaner",
-		numStyle.Render("3") + "  /  Large File Finder",
-		numStyle.Render("4") + "  !  RAM & Process Killer",
-		numStyle.Render("5") + "  =  Log & Journal Cleanup",
-		numStyle.Render("6") + "  *  Analyze Disk Usage",
-		numStyle.Render("7") + "  @  Toggle Dry-Run Mode",
-		numStyle.Render("0") + "  x  Exit",
+	// Satu baris status bar yang sejajar pas dengan menu box (lebar 60)
+	modeVal := "SAFE"
+	modeCol := green
+	if !dryRun {
+		modeVal = "LIVE"
+		modeCol = peach
 	}
 
-	box := lipgloss.NewStyle().
+	kStyle := lipgloss.NewStyle().Foreground(textMuted)
+	vStyle := lipgloss.NewStyle().Foreground(textMain).Bold(true)
+	sep := lipgloss.NewStyle().Foreground(borderDim).Render("  │  ")
+
+	statsContent := fmt.Sprintf(
+		"%s %s%s%s %s%s%s %s%s%s %s",
+		kStyle.Render("OS"), vStyle.Render(osName), sep,
+		kStyle.Render("RAM"), vStyle.Render(ramInfo), sep,
+		kStyle.Render("DISK"), vStyle.Render(diskInfo), sep,
+		kStyle.Render("MODE"), lipgloss.NewStyle().Foreground(modeCol).Bold(true).Render(modeVal),
+	)
+
+	statsBox := lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		BorderForeground(gray).
+		BorderForeground(borderDim).
 		Padding(0, 2).
-		Width(46)
+		Width(60).
+		Render(statsContent)
+
+	fmt.Println(lipgloss.NewStyle().MarginLeft(2).Render(statsBox))
+	fmt.Println()
+
+	// Menu items dengan ikon Nerd Font + deskripsi pendek
+	row := func(num, icon, title, desc string) string {
+		n := lipgloss.NewStyle().Foreground(accent).Bold(true).Width(3).Render(num)
+		i := lipgloss.NewStyle().Foreground(accent).Width(3).Render(icon)
+		t := lipgloss.NewStyle().Foreground(textMain).Bold(true).Width(22).Render(title)
+		d := lipgloss.NewStyle().Foreground(textMuted).Render(desc)
+		return n + i + t + d
+	}
+
+	items := []string{
+		row("1", "󰃢", "Quick Clean", "cache, thumbnails & trash"),
+		row("2", "󰏗", "Package Cleaner", "yay / pacman / apt cleanup"),
+		row("3", "󰈞", "Large File Finder", "top 10 files >= 50 MB in ~"),
+		row("4", "󰍛", "RAM & Processes", "inspect & kill heavy tasks"),
+		row("5", "󰆴", "Log & Journal", "vacuum systemd logs to 100M"),
+		row("6", "󰋊", "Disk Usage", "folder breakdown in ~"),
+		row("7", "󰆍", "App & Dev Cache", "browser, go, npm, spotify"),
+		"",
+		row("8", "󰒓", "Toggle Mode", "switch SAFE (dry-run) / LIVE"),
+		row("0", "󰈆", "Exit", "close sweep"),
+	}
 
 	menuBody := ""
-	for i, item := range items {
+	for idx, item := range items {
 		menuBody += item
-		if i < len(items)-1 {
+		if idx < len(items)-1 {
 			menuBody += "\n"
 		}
 	}
 
-	label := lipgloss.NewStyle().Foreground(purple).Bold(true).Render("Menu")
-	fmt.Println(label)
-	fmt.Println(box.Render(menuBody))
+	menuBox := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(borderDim).
+		Padding(1, 2).
+		Width(60).
+		Render(menuBody)
 
-	// Footer tip
+	fmt.Println(lipgloss.NewStyle().MarginLeft(2).Render(menuBox))
+
+	// Footer tip minimalis
 	tip := tips[rand.Intn(len(tips))]
-	fmt.Printf("\n%s %s\n\n", lipgloss.NewStyle().Foreground(yellow).Render("TIP:"), infoStyle.Render(tip))
+	tipLine := lipgloss.NewStyle().Foreground(yellow).Render("  󰌵 ") +
+		lipgloss.NewStyle().Foreground(textMuted).Italic(true).Render(tip)
+	fmt.Printf("\n%s\n\n", tipLine)
+}
